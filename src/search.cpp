@@ -117,8 +117,8 @@ struct Thread {
                 Board child = board;
 
                 child.stm ^= 1;
-                child.hash ^= KEYS[PIECE_NONE][0];
-                child.hash ^= KEYS[PIECE_NONE][child.enpassant];
+                child.hash ^= KEYS[PIECE_NONE*64|0];
+                child.hash ^= KEYS[PIECE_NONE*64|child.enpassant];
                 child.enpassant = SQUARE_NONE;
 
                 stack_conthist[ply + 4] = conthist[WHITE_PAWN];
