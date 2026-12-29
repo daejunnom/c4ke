@@ -406,7 +406,7 @@ inline std::string get_unified()
 };
 
 // Remove the OB code
-inline std::string get_removed_ob(std::string str, bool is_bench)
+inline std::string get_removed_ob(std::string str, bool is_bench, bool is_tcec)
 {
     std::string result;
 
@@ -414,7 +414,7 @@ inline std::string get_removed_ob(std::string str, bool is_bench)
     std::stringstream ss(str);
     std::string line;
 
-    bool is_ob = false;
+    bool skip_block = false;
     bool is_ob_mini = false;
     bool is_ob_mini_else = false;
 
@@ -426,17 +426,23 @@ inline std::string get_removed_ob(std::string str, bool is_bench)
             continue;
         }
 
+        // Like the OB guards, this guard applies to a top-level block.
+        if (line.find("#ifndef C4KE_TCEC") != std::string::npos) {
+            skip_block = is_tcec;
+            continue;
+        }
+
         // Find the start of OB code
         auto found_ifdef = line.find("#ifdef OB");
 
         if (found_ifdef != std::string::npos) {
             if (line.find("#ifdef OB_MINI") != std::string::npos && is_bench) {
-                is_ob = false;
+                skip_block = false;
                 is_ob_mini = true;
                 is_ob_mini_else = false;
             }
             else {
-                is_ob = true;
+                skip_block = true;
                 is_ob_mini = false;
                 is_ob_mini_else = false;
             }
@@ -449,9 +455,9 @@ inline std::string get_removed_ob(std::string str, bool is_bench)
         bool found_endif = line.find("#endif") != std::string::npos;
 
         // If we don't allow bench
-        if (is_ob) {
+        if (skip_block) {
             if (found_else || found_endif) {
-                is_ob = false;
+                skip_block = false;
             }
 
             continue;

@@ -44,7 +44,7 @@ int main(int argc, char *argv[])
     auto str = get_unified();
 
     // Remove OpenBench codes
-    str = get_removed_ob(str, is_bench);
+    str = get_removed_ob(str, is_bench, is_tcec);
 
     // Replace scores
     str = get_replaced_scores(str);

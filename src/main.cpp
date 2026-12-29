@@ -284,5 +284,7 @@ i32 main() {
             break;
     }
 
+#ifndef C4KE_TCEC
     free(TTABLE);
+#endif
 };
